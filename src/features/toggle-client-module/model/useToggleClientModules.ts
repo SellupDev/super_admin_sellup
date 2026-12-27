@@ -49,7 +49,11 @@ function featureRows(m: CatalogModule, states: States): ClientSubmoduleRow[] {
   const chosen = m.features.some((f) => states[cpKey(f.key)] !== undefined);
   return m.features.map((f) => ({
     key: f.key,
-    title: f.title,
+    title: ({
+      "storefront.pages": "ИИ Конструктор",
+      "storefront.custom_site": "Свой сайт (ZIP)",
+      "analytics.traffic": "Анализ сайта · посещаемость",
+    } as Record<string, string>)[f.key] ?? f.title,
     on: chosen ? isStateOn(states[cpKey(f.key)]) : f.default,
   }));
 }

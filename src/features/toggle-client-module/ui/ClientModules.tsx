@@ -133,26 +133,40 @@ function ModuleCard({ row, controller }: { row: ClientModuleRow; controller: Tog
   );
 }
 
-/** Same feature grant as the switch under «Модули админки». */
-export function AdvancedBuilderSwitch({ controller }: { controller: ToggleClientModulesController }) {
-  const storefront = controller.rows.find((row) => row.key === "storefront");
-  const feature = storefront?.features.find((item) => item.key === "storefront.advanced_builder");
-  if (!storefront || !feature) return null;
-  const on = storefront.on && feature.on;
+const siteTools = [
+  ["storefront", "storefront.pages", "ИИ Конструктор", "Страницы сайта и редактор в ERP."],
+  ["storefront", "storefront.custom_site", "Свой сайт (ZIP)", "Загрузка и публикация собственной сборки на тарифах Pro и «Кастомный»."],
+  ["storefront", "storefront.advanced_builder", "Advanced Builder", "Для редактирования совместимой ZIP-сборки также включите «ИИ Конструктор» и «Свой сайт (ZIP)»."],
+  ["analytics", "analytics.traffic", "Анализ сайта", "Посещаемость, источники трафика, страницы и устройства."],
+] as const;
 
+export function SiteTools({ controller }: { controller: ToggleClientModulesController }) {
+  const { rows, savingKey, canEdit, toggleFeature, toggleModule } = controller;
+  const tools = siteTools.flatMap(([moduleKey, key, title, description]) => {
+    const row = rows.find((item) => item.key === moduleKey);
+    const feature = row?.features.find((item) => item.key === key);
+    if (!row || !feature) return [];
+    return [{ row, feature, title, description }];
+  });
+  if (!tools.length) return null;
   return (
     <section className="rounded-xl border border-ink-200 bg-surface p-5">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h2 className="text-sm font-semibold text-ink-900">{feature.title}</h2>
-          <p className="mt-1 text-xs text-ink-500">Редактирование совместимых ZIP, стили и анимации. Отключение сохраняет страницы и историю.</p>
-        </div>
-        <Switch on={on} label={feature.title}
-          disabled={!controller.canEdit || controller.savingKey !== null}
-          onClick={() => {
-            if (!storefront.on && feature.on) controller.toggleModule(storefront.key);
-            else controller.toggleFeature(storefront.key, feature.key);
-          }} />
+      <h2 className="mb-2 text-sm font-semibold text-ink-900">Инструменты сайта</h2>
+      <div className="divide-y divide-ink-100">
+        {tools.map(({ row, feature, title, description }) => (
+          <div key={feature.key} className="flex items-center justify-between gap-4 py-3">
+            <div>
+              <p className="text-sm font-medium text-ink-900">{title}</p>
+              <p className="mt-1 text-xs text-ink-500">{description}</p>
+            </div>
+            <Switch on={row.on && feature.on} label={title}
+              disabled={!canEdit || row.locked || savingKey !== null}
+              onClick={() => {
+                if (!row.on && feature.on) toggleModule(row.key);
+                else toggleFeature(row.key, feature.key);
+              }} />
+          </div>
+        ))}
       </div>
       {controller.error && <p role="alert" className="mt-2 text-xs text-red-600">{controller.error}</p>}
     </section>

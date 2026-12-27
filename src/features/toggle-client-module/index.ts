@@ -1,2 +1,2 @@
 export { useToggleClientModules, type ToggleClientModulesController } from "./model/useToggleClientModules";
-export { AdvancedBuilderSwitch, ClientModules } from "./ui/ClientModules";
+export { SiteTools, ClientModules } from "./ui/ClientModules";

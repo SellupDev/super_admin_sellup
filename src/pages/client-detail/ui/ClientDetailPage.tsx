@@ -11,7 +11,7 @@ import { ClientTaskKey } from "@/features/edit-client-task-key";
 import { useOnboardingActions } from "@/features/manage-onboarding";
 import { OpenClientAdminButton, useOpenClientAdmin } from "@/features/open-client-admin";
 import { ClientAccess, ClientInstallation, ClientRequestSummary } from "@/features/send-client-access";
-import { AdvancedBuilderSwitch, ClientModules, useToggleClientModules, type ToggleClientModulesController } from "@/features/toggle-client-module";
+import { SiteTools, ClientModules, useToggleClientModules, type ToggleClientModulesController } from "@/features/toggle-client-module";
 import { ClientSite, useConnectClientSite } from "@/features/connect-client-site";
 import { ClientSiteArticles, useClientSiteArticlesBlock } from "@/features/client-site-articles";
 import { ClientDomains, useConnectClientDomain } from "@/features/connect-client-domain";
@@ -193,7 +193,7 @@ function ClientSiteTab({ client, modules }: { client: Client; modules: ToggleCli
   const openAdmin = useOpenClientAdmin(client);
   return (
     <div className="max-w-5xl space-y-5">
-      <AdvancedBuilderSwitch controller={modules} />
+      <SiteTools controller={modules} />
       <ClientSite controller={controller} />
       <ClientSiteArticles
         controller={articles}
